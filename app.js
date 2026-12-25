@@ -21,97 +21,81 @@
   const pantalla = (n) => (n === 0 ? portada : fases[n - 1]);
   const tarjeta = () => (actual > 0 ? $(".tarjeta", fases[actual - 1]) : null);
 
-  /* ---------------- Reproductor de YouTube ---------------- */
-  let yt = null, listo = false, pendiente = null, sonando = false, esperaTimer = 0;
+  /* ---------------- Reproductor propio (sin anuncios) ---------------- */
+  // Cada fase tiene su archivo en musica/<n>.mp3. Suena en bucle.
+  const audio = new Audio();
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.volume = 0.9;
+  let sonando = false, faseSonando = 0, esperaTimer = 0;
+  const precargas = {};
 
-  window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player("yt", {
-      width: 200, height: 200,
-      playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0, modestbranding: 1 },
-      events: {
-        onReady: () => {
-          listo = true;
-          yt.setVolume(85);
-          if (pendiente) { cargar(pendiente); pendiente = null; }
-        },
-        onError: () => {
-          const t = tarjeta();
-          if (!t) return;
-          t.classList.remove('cargando');
-          const a = $('.respaldo', t);
-          a.href = 'https://www.youtube.com/watch?v=' + fases[actual - 1].dataset.video;
-          a.hidden = false;
-        },
-        onStateChange: (e) => {
-          const t = tarjeta();
-          if (e.data === YT.PlayerState.ENDED) { yt.seekTo(0, true); yt.playVideo(); return; } // bucle
-          if (e.data === YT.PlayerState.PLAYING) marcar(true);
-          if (e.data === YT.PlayerState.PAUSED && t) { t.classList.remove("cargando"); }
-        }
-      }
-    });
-  };
-  const s = document.createElement("script");
-  s.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(s);
+  function marcar(estado) {
+    sonando = estado;
+    const t = tarjeta();
+    if (!t) return;
+    t.classList.toggle("sonando", estado);
+    if (estado) t.classList.remove("cargando");
+    $(".reproducir", t).setAttribute("aria-label", estado ? "Pausar" : "Reproducir");
+  }
+  audio.addEventListener("playing", () => marcar(true));
+  audio.addEventListener("pause", () => marcar(false));
+  audio.addEventListener("waiting", () => { const t = tarjeta(); if (t) t.classList.add("cargando"); });
+  audio.addEventListener("error", () => {
+    // Si el archivo no carga, ofrece la canción en YouTube
+    const t = tarjeta();
+    if (!t) return;
+    t.classList.remove("cargando");
+    const a = $(".respaldo", t);
+    a.href = "https://www.youtube.com/watch?v=" + fases[actual - 1].dataset.video;
+    a.hidden = false;
+  });
 
-  const vidActual = () => { try { const d = yt && yt.getVideoData && yt.getVideoData(); return d ? d.video_id : null; } catch (e) { return null; } };
+  function precargar(n) {
+    if (n < 1 || n > fases.length || precargas[n] || n === faseSonando) return;
+    const a = new Audio();
+    a.preload = "auto";
+    a.src = `musica/${n}.mp3`;
+    precargas[n] = a;
+  }
 
-  function cargar(id) {
+  function cargar(n) {
     const t = tarjeta();
     if (t) { t.classList.add("cargando"); $(".respaldo", t).hidden = true; }
-    if (!listo) { pendiente = id; return; }
-    pausaPedida = false; ultimoT = -1;
-    yt.unMute();
-    yt.loadVideoById({ videoId: id, startSeconds: 0 });
+    if (faseSonando !== n) {
+      audio.src = `musica/${n}.mp3`;
+      faseSonando = n;
+    }
+    audio.currentTime = 0;
+    const p = audio.play();
+    if (p && p.catch) p.catch(() => { const c = tarjeta(); if (c) c.classList.remove("cargando"); });
     clearTimeout(esperaTimer);
-    // Si el navegador bloquea el inicio automático, deja listo el botón de reproducir
-    esperaTimer = setTimeout(() => { const c = tarjeta(); if (c && !sonando) c.classList.remove("cargando"); }, 3000);
+    esperaTimer = setTimeout(() => { const c = tarjeta(); if (c && !sonando) c.classList.remove("cargando"); }, 4000);
+    // La siguiente canción se va descargando para que entre sin espera
+    audio.addEventListener("canplaythrough", () => precargar(n + 1), { once: true });
   }
 
   $$(".reproducir").forEach((b) => b.addEventListener("click", () => {
-    if (!listo) return;
-    if (sonando) { pausaPedida = true; yt.pauseVideo(); marcar(false); return; }
-    pausaPedida = false;
-    const id = fases[actual - 1].dataset.video;
-    const vid = vidActual();
-    if (vid === id) { yt.unMute(); yt.playVideo(); } else cargar(id);
+    if (sonando) { audio.pause(); return; }
+    if (faseSonando === actual && audio.src) audio.play().catch(() => {});
+    else cargar(actual);
   }));
 
   /* ---------------- Progreso ---------------- */
-  // El estado se deduce también del avance del tiempo: en algunos dominios
-  // YouTube no envía los eventos de reproducción.
-  let ultimoT = -1, ultimoAvance = 0, pausaPedida = false;
-  function marcar(estado) {
-    const t = tarjeta();
-    if (estado === sonando && (!t || t.classList.contains('sonando') === estado)) return;
-    sonando = estado;
-    if (!t) return;
-    t.classList.toggle('sonando', estado);
-    if (estado) t.classList.remove('cargando');
-    $('.reproducir', t).setAttribute('aria-label', estado ? 'Pausar' : 'Reproducir');
-  }
-  function cuadro(ahora) {
+  function cuadro() {
     requestAnimationFrame(cuadro);
     const t = tarjeta();
-    if (t && listo && yt.getCurrentTime) {
-      const f = fases[actual - 1];
-      const vid = vidActual();
-      if (vid === f.dataset.video) {
-        const dur = yt.getDuration() || Number(f.dataset.dur);
-        const cur = yt.getCurrentTime() || 0;
-        if (cur !== ultimoT) { if (cur > ultimoT && ultimoT >= 0 && cur > 0.05) ultimoAvance = ahora; ultimoT = cur; }
-        marcar(!pausaPedida && ahora - ultimoAvance < 900);
-        if (dur && cur >= dur - 0.35 && !pausaPedida) { yt.seekTo(0, true); yt.playVideo(); } // bucle
-        const p = dur ? Math.min(1, cur / dur) : 0;
-        $(".barra i", t).style.transform = `scaleX(${p})`;
-        $(".t-actual", t).textContent = mmss(cur);
-        $(".t-total", t).textContent = "-" + mmss(dur - cur);
-        segmentos[actual - 1].style.setProperty("--p", p);
-      }
-    }
+    if (!t || faseSonando !== actual) return;
+    const dur = audio.duration || Number(fases[actual - 1].dataset.dur);
+    const cur = audio.currentTime || 0;
+    const p = dur ? Math.min(1, cur / dur) : 0;
+    $(".barra i", t).style.transform = `scaleX(${p})`;
+    $(".t-actual", t).textContent = mmss(cur);
+    $(".t-total", t).textContent = "-" + mmss(dur - cur);
+    segmentos[actual - 1].style.setProperty("--p", p);
   }
   requestAnimationFrame(cuadro);
+  precargar(1); // la primera canción se descarga mientras se ve la portada
 
   /* ---------------- Cambiar de fase ---------------- */
   function ir(n) {
@@ -134,7 +118,7 @@
       $(".barra i", t).style.transform = "scaleX(0)";
       $(".t-actual", t).textContent = "0:00";
       $(".t-total", t).textContent = mmss(Number(fases[n - 1].dataset.dur));
-      cargar(fases[n - 1].dataset.video);
+      cargar(n);
     }
     segmentos.forEach((seg, i) => {
       seg.classList.toggle("hecha", i < n - 1);
