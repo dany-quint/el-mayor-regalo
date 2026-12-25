@@ -191,11 +191,31 @@ body:not([data-fase="0"]) .historias { opacity: 1; }
 .ecualizador i:nth-child(3) { animation-delay: .4s !important; }
 .ecualizador i:nth-child(4) { animation-delay: .1s !important; }
 
-.tarjeta__progreso { padding: 12px 4px 0; }
+.tarjeta__progreso { padding: 14px 4px 0; }
 .respaldo { display: block; margin: 10px 4px 0; font-size: 13px; font-weight: 600; color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
 .respaldo[hidden] { display: none; }
-.barra { position: relative; display: block; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--texto) 16%, transparent); overflow: hidden; }
-.barra i { position: absolute; inset: 0; background: var(--texto); border-radius: 4px; transform: scaleX(0); transform-origin: left; }
+/* Barra deslizable: se arrastra con el dedo o el mouse para adelantar o retroceder */
+.barra {
+  --p: 0;
+  position: relative; display: flex; align-items: center;
+  height: 36px; margin: -16px 0 -16px; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent; outline: none;
+}
+.pista { position: relative; flex: 1; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--texto) 16%, transparent); overflow: hidden; transition: height .2s var(--suave-curva, ease); }
+.pista i { position: absolute; inset: 0; background: var(--texto); border-radius: 4px; transform: scaleX(var(--p)); transform-origin: left; }
+.perilla {
+  position: absolute; top: 50%; left: calc(var(--p) * 100%);
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--texto); box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  transform: scale(0); transition: transform .2s cubic-bezier(.2,.8,.2,1.2);
+  pointer-events: none;
+}
+.barra:hover .pista, .barra:focus-visible .pista, .barra.arrastrando .pista { height: 6px; }
+.barra:hover .pista i, .barra:focus-visible .pista i, .barra.arrastrando .pista i { background: var(--acento); }
+.barra:hover .perilla, .barra:focus-visible .perilla { transform: scale(1); }
+.barra.arrastrando .perilla { transform: scale(1.25); }
+@media (hover: none) { .tarjeta.sonando .perilla { transform: scale(.85); } }
+.barra:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 45%, transparent); border-radius: 8px; }
 .tiempos { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--suave); }
 .tiempos b { font-weight: 500; }
 

@@ -81,18 +81,84 @@
     else cargar(actual);
   }));
 
+  /* ---------------- Adelantar y retroceder ---------------- */
+  // Se arrastra la barra con el dedo o el mouse (como en Spotify); al soltar, salta a ese punto.
+  let arrastrando = null; // { barra, ratio }
+  const duracionDe = (n) => (faseSonando === n && audio.duration) || Number(fases[n - 1].dataset.dur);
+
+  function pintar(t, p, cur, dur) {
+    const barra = $(".barra", t);
+    barra.style.setProperty("--p", p);
+    barra.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+    barra.setAttribute("aria-valuetext", mmss(cur));
+    $(".t-actual", t).textContent = mmss(cur);
+    $(".t-total", t).textContent = "-" + mmss(dur - cur);
+    segmentos[actual - 1].style.setProperty("--p", p);
+  }
+
+  function saltar(segundos) {
+    const n = actual;
+    const ir = () => { audio.currentTime = Math.max(0, Math.min(segundos, (audio.duration || segundos) - 0.25)); };
+    if (faseSonando !== n) {
+      cargar(n);
+      audio.addEventListener("loadedmetadata", ir, { once: true });
+    } else if (audio.readyState >= 1) ir();
+    else audio.addEventListener("loadedmetadata", ir, { once: true });
+    if (audio.paused) audio.play().catch(() => {});
+  }
+
+  function ratioDe(barra, x) {
+    const r = barra.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (x - r.left) / r.width));
+  }
+
+  $$(".barra").forEach((barra) => {
+    barra.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      barra.setPointerCapture(e.pointerId);
+      barra.classList.add("arrastrando");
+      const ratio = ratioDe(barra, e.clientX);
+      arrastrando = { barra, ratio };
+      const dur = duracionDe(actual);
+      pintar(tarjeta(), ratio, ratio * dur, dur);
+    });
+    barra.addEventListener("pointermove", (e) => {
+      if (!arrastrando || arrastrando.barra !== barra) return;
+      const ratio = ratioDe(barra, e.clientX);
+      arrastrando.ratio = ratio;
+      const dur = duracionDe(actual);
+      pintar(tarjeta(), ratio, ratio * dur, dur);
+    });
+    const soltar = () => {
+      if (!arrastrando || arrastrando.barra !== barra) return;
+      const { ratio } = arrastrando;
+      arrastrando = null;
+      barra.classList.remove("arrastrando");
+      saltar(ratio * duracionDe(actual));
+    };
+    barra.addEventListener("pointerup", soltar);
+    barra.addEventListener("pointercancel", soltar);
+    barra.addEventListener("keydown", (e) => {
+      const paso = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+      if (paso === undefined && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      e.stopPropagation(); // que las flechas no cambien de fase mientras se ajusta la canción
+      const cur = faseSonando === actual ? audio.currentTime : 0;
+      const dur = duracionDe(actual);
+      saltar(e.key === "Home" ? 0 : e.key === "End" ? dur - 5 : cur + paso);
+    });
+  });
+
   /* ---------------- Progreso ---------------- */
   function cuadro() {
     requestAnimationFrame(cuadro);
     const t = tarjeta();
-    if (!t || faseSonando !== actual) return;
+    if (!t || faseSonando !== actual || arrastrando || audio.seeking) return;
     const dur = audio.duration || Number(fases[actual - 1].dataset.dur);
     const cur = audio.currentTime || 0;
     const p = dur ? Math.min(1, cur / dur) : 0;
-    $(".barra i", t).style.transform = `scaleX(${p})`;
-    $(".t-actual", t).textContent = mmss(cur);
-    $(".t-total", t).textContent = "-" + mmss(dur - cur);
-    segmentos[actual - 1].style.setProperty("--p", p);
+    pintar(t, p, cur, dur);
   }
   requestAnimationFrame(cuadro);
   precargar(1); // la primera canción se descarga mientras se ve la portada
@@ -115,7 +181,7 @@
     document.body.dataset.fase = String(n);
     if (n > 0) {
       const t = tarjeta();
-      $(".barra i", t).style.transform = "scaleX(0)";
+      $(".barra", t).style.setProperty("--p", 0);
       $(".t-actual", t).textContent = "0:00";
       $(".t-total", t).textContent = mmss(Number(fases[n - 1].dataset.dur));
       cargar(n);
