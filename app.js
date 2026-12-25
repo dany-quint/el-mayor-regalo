@@ -45,12 +45,8 @@
         onStateChange: (e) => {
           const t = tarjeta();
           if (e.data === YT.PlayerState.ENDED) { yt.seekTo(0, true); yt.playVideo(); return; } // bucle
-          sonando = e.data === YT.PlayerState.PLAYING;
-          if (t) {
-            t.classList.toggle("sonando", sonando);
-            if (sonando || e.data === YT.PlayerState.PAUSED) t.classList.remove("cargando");
-            $(".reproducir", t).setAttribute("aria-label", sonando ? "Pausar" : "Reproducir");
-          }
+          if (e.data === YT.PlayerState.PLAYING) marcar(true);
+          if (e.data === YT.PlayerState.PAUSED && t) { t.classList.remove("cargando"); }
         }
       }
     });
@@ -65,6 +61,7 @@
     const t = tarjeta();
     if (t) { t.classList.add("cargando"); $(".respaldo", t).hidden = true; }
     if (!listo) { pendiente = id; return; }
+    pausaPedida = false; ultimoT = -1;
     yt.unMute();
     yt.loadVideoById({ videoId: id, startSeconds: 0 });
     clearTimeout(esperaTimer);
@@ -74,14 +71,27 @@
 
   $$(".reproducir").forEach((b) => b.addEventListener("click", () => {
     if (!listo) return;
-    if (sonando) { yt.pauseVideo(); return; }
+    if (sonando) { pausaPedida = true; yt.pauseVideo(); marcar(false); return; }
+    pausaPedida = false;
     const id = fases[actual - 1].dataset.video;
     const vid = vidActual();
     if (vid === id) { yt.unMute(); yt.playVideo(); } else cargar(id);
   }));
 
   /* ---------------- Progreso ---------------- */
-  function cuadro() {
+  // El estado se deduce también del avance del tiempo: en algunos dominios
+  // YouTube no envía los eventos de reproducción.
+  let ultimoT = -1, ultimoAvance = 0, pausaPedida = false;
+  function marcar(estado) {
+    const t = tarjeta();
+    if (estado === sonando && (!t || t.classList.contains('sonando') === estado)) return;
+    sonando = estado;
+    if (!t) return;
+    t.classList.toggle('sonando', estado);
+    if (estado) t.classList.remove('cargando');
+    $('.reproducir', t).setAttribute('aria-label', estado ? 'Pausar' : 'Reproducir');
+  }
+  function cuadro(ahora) {
     requestAnimationFrame(cuadro);
     const t = tarjeta();
     if (t && listo && yt.getCurrentTime) {
@@ -90,6 +100,9 @@
       if (vid === f.dataset.video) {
         const dur = yt.getDuration() || Number(f.dataset.dur);
         const cur = yt.getCurrentTime() || 0;
+        if (cur !== ultimoT) { if (cur > ultimoT && ultimoT >= 0 && cur > 0.05) ultimoAvance = ahora; ultimoT = cur; }
+        marcar(!pausaPedida && ahora - ultimoAvance < 900);
+        if (dur && cur >= dur - 0.35 && !pausaPedida) { yt.seekTo(0, true); yt.playVideo(); } // bucle
         const p = dur ? Math.min(1, cur / dur) : 0;
         $(".barra i", t).style.transform = `scaleX(${p})`;
         $(".t-actual", t).textContent = mmss(cur);
