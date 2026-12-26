@@ -12,9 +12,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 L37 27 L60 32 L37 37 L32 60 L27 37 L4 32 L27 27 Z' fill='%23b4152b'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://www.youtube.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=4">
+  <link rel="stylesheet" href="estilos.css?v=5">
 </head>
 <body data-fase="0">
 
@@ -26,23 +25,51 @@
     <span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span>
   </div>
 
-  <!-- ===================== PORTADA ===================== -->
-  <section class="pantalla portada activa" id="portada" aria-label="Inicio">
+  <!-- ===================== PORTADA: la caja ===================== -->
+  <section class="pantalla portada activa" id="portada" data-caja="cerrada" aria-label="Inicio">
     <div class="pantalla__cuerpo">
-      <svg class="portada__estrella anim" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M50 4 L57 43 L96 50 L57 57 L50 96 L43 57 L4 50 L43 43 Z"/>
-      </svg>
       <p class="eyebrow anim">Para Adelita · Navidad 2026</p>
-      <h1 class="titulo anim">El mayor <em>regalo</em></h1>
-      <p class="bajada anim">Cuatro canciones, cinco páginas escritas y una sola razón para celebrar: Cristo.</p>
-      <button class="boton boton--primario anim" id="comenzar" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-        <span>Comenzar</span>
+
+      <div class="plegable plegable--intro">
+        <div>
+          <h1 class="titulo titulo--pregunta anim">¿Estás <em>lista?</em></h1>
+          <p class="bajada bajada--corta anim">Hay una caja esperándote. Ábrela aquí primero.</p>
+        </div>
+      </div>
+
+      <button class="caja anim" id="caja" type="button" aria-label="Abrir la caja misteriosa">
+        <span class="caja__rayos" aria-hidden="true"></span>
+        <svg class="caja__estrella" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L57 43 L96 50 L57 57 L50 96 L43 57 L4 50 L43 43 Z"/></svg>
+        <span class="caja__tapa" aria-hidden="true">
+          <span class="caja__lazo"><i></i><i></i><b></b></span>
+        </span>
+        <span class="caja__cuerpo" aria-hidden="true"><span class="caja__interior"></span></span>
+        <span class="caja__sombra" aria-hidden="true"></span>
       </button>
-      <p class="pista anim">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Sube el volumen. Cada fase tiene su canción.
-      </p>
+
+      <div class="plegable plegable--intro">
+        <div><p class="toca anim"><span class="toca__dedo" aria-hidden="true"></span>Toca la caja para abrirla</p></div>
+      </div>
+
+      <div class="plegable plegable--revelado">
+        <div class="revelado">
+          <h2 class="titulo titulo--regalo">El mayor <em>regalo</em></h2>
+          <p class="bajada bajada--corta">Cuatro canciones, cinco páginas escritas y una sola razón para celebrar: Cristo.</p>
+          <label class="lista" for="lista">
+            <input type="checkbox" id="lista">
+            <span class="lista__marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span>Sí, estoy lista</span>
+          </label>
+          <button class="boton boton--primario" id="comenzar" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <span>Caja misteriosa abierta</span>
+          </button>
+          <p class="volumen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Sube el volumen. Cada fase tiene su canción.
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -62,7 +89,7 @@
           </div>
           <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="pista"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">5:12</b></span></div>
+        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="riel"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">5:12</b></span></div>
         <a class="respaldo" target="_blank" rel="noopener" hidden>Abrir la canción en YouTube</a>
         <div class="tarjeta__controles">
           <span class="bucle" title="En bucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-2.5-2.5M17 17H7l2.5 2.5M5 12a5 5 0 0 1 2-4M19 12a5 5 0 0 1-2 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>En bucle</span>
@@ -80,6 +107,7 @@
     <nav class="navegar anim">
       <button class="boton boton--primario" data-ir="2" type="button"><span>Fase 2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
+    <button class="inicio anim" data-ir="0" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al inicio</span></button>
   </section>
 
   <!-- ===================== FASE 2 ===================== -->
@@ -97,7 +125,7 @@
           </div>
           <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="pista"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">4:34</b></span></div>
+        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="riel"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">4:34</b></span></div>
         <a class="respaldo" target="_blank" rel="noopener" hidden>Abrir la canción en YouTube</a>
         <div class="tarjeta__controles">
           <span class="bucle" title="En bucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-2.5-2.5M17 17H7l2.5 2.5M5 12a5 5 0 0 1 2-4M19 12a5 5 0 0 1-2 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>En bucle</span>
@@ -113,6 +141,7 @@
       <button class="boton boton--fantasma" data-ir="1" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Anterior</span></button>
       <button class="boton boton--primario" data-ir="3" type="button"><span>Fase 3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
+    <button class="inicio anim" data-ir="0" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al inicio</span></button>
   </section>
 
   <!-- ===================== FASE 3 ===================== -->
@@ -130,7 +159,7 @@
           </div>
           <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="pista"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">3:30</b></span></div>
+        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="riel"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">3:30</b></span></div>
         <a class="respaldo" target="_blank" rel="noopener" hidden>Abrir la canción en YouTube</a>
         <div class="tarjeta__controles">
           <span class="bucle" title="En bucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-2.5-2.5M17 17H7l2.5 2.5M5 12a5 5 0 0 1 2-4M19 12a5 5 0 0 1-2 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>En bucle</span>
@@ -145,6 +174,7 @@
       <button class="boton boton--fantasma" data-ir="2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Anterior</span></button>
       <button class="boton boton--primario" data-ir="4" type="button"><span>Fase 4</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
+    <button class="inicio anim" data-ir="0" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al inicio</span></button>
   </section>
 
   <!-- ===================== FASE 4 ===================== -->
@@ -162,7 +192,7 @@
           </div>
           <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="pista"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">3:51</b></span></div>
+        <div class="tarjeta__progreso"><span class="barra" role="slider" tabindex="0" aria-label="Posición de la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00"><span class="riel"><i></i></span><em class="perilla"></em></span><span class="tiempos"><b class="t-actual">0:00</b><b class="t-total">3:51</b></span></div>
         <a class="respaldo" target="_blank" rel="noopener" hidden>Abrir la canción en YouTube</a>
         <div class="tarjeta__controles">
           <span class="bucle" title="En bucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-2.5-2.5M17 17H7l2.5 2.5M5 12a5 5 0 0 1 2-4M19 12a5 5 0 0 1-2 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>En bucle</span>
@@ -175,11 +205,12 @@
     </div>
     <nav class="navegar anim">
       <button class="boton boton--fantasma" data-ir="3" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al anterior</span></button>
-      <button class="boton boton--primario" data-ir="1" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al inicio</span></button>
+      <button class="boton boton--primario" data-ir="1" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver a la fase 1</span></button>
     </nav>
+    <button class="inicio anim" data-ir="0" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver al inicio</span></button>
   </section>
 
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

@@ -192,22 +192,57 @@
       if (i !== n - 1) seg.style.setProperty("--p", 0);
     });
     if (n > 0) history.replaceState(null, "", `#fase-${n}`);
+    else {
+      // De vuelta a la portada: la música se detiene y la caja vuelve a cerrarse
+      audio.pause();
+      history.replaceState(null, "", location.pathname + location.search);
+      cerrarCaja();
+    }
 
     setTimeout(() => {
       desde.classList.remove("saliendo");
       $$(".tarjeta").forEach((c) => { if (c !== tarjeta()) c.classList.remove("sonando", "cargando"); });
       hacia.scrollTop = 0;
       hacia.classList.add("activa");
-      if (n === 4) setTimeout(confeti, 700);
+      if (n === 4) setTimeout(() => confeti(), 700);
       setTimeout(() => {
         ocupado = false;
-        const foco = $(".boton--primario", hacia) || hacia;
+        const foco = n === 0 ? caja : ($(".boton--primario", hacia) || hacia);
         foco.focus({ preventScroll: true });
       }, 600);
     }, salida);
   }
 
-  $("#comenzar").addEventListener("click", () => {
+  /* ---------------- Portada: la caja misteriosa ---------------- */
+  const caja = $("#caja");
+  const lista = $("#lista");
+  const comenzar = $("#comenzar");
+
+  function cerrarCaja() {
+    portada.dataset.caja = "cerrada";
+    caja.disabled = false;
+    caja.setAttribute("aria-label", "Abrir la caja misteriosa");
+    lista.checked = false;
+    comenzar.disabled = true;
+  }
+
+  caja.addEventListener("click", () => {
+    if (portada.dataset.caja !== "cerrada") return;
+    portada.dataset.caja = "abierta";
+    caja.setAttribute("aria-label", "Caja abierta");
+    // La caja se queda abierta; el foco pasa al "Sí, estoy lista" cuando aparece
+    setTimeout(() => {
+      caja.disabled = true;
+      const r = caja.getBoundingClientRect();
+      confeti(r.top + r.height * 0.35, 70);
+    }, sinMovimiento ? 0 : 380);
+    setTimeout(() => lista.focus({ preventScroll: true }), sinMovimiento ? 0 : 1300);
+  });
+
+  lista.addEventListener("change", () => { comenzar.disabled = !lista.checked; });
+
+  comenzar.addEventListener("click", () => {
+    if (comenzar.disabled) return;
     const m = location.hash.match(/fase-(\d)/);
     const n = m ? Math.min(4, Math.max(1, Number(m[1]))) : 1;
     ir(n);
@@ -223,16 +258,17 @@
   /* ---------------- Confeti (fase 4) ---------------- */
   const lienzo = $("#confeti");
   const ctx = lienzo.getContext("2d");
-  function confeti() {
+  function confeti(origenY, cantidad = 120) {
     if (sinMovimiento) return;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const W = innerWidth, H = innerHeight;
     lienzo.width = W * dpr; lienzo.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const colores = ["#b4152b", "#d9a943", "#0f3b2c", "#f3d58a", "#e2435a"];
-    const piezas = Array.from({ length: 120 }, () => ({
+    const y0 = typeof origenY === "number" ? origenY : H * 0.42;
+    const piezas = Array.from({ length: cantidad }, () => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.4,
-      y: H * 0.42,
+      y: y0,
       vx: (Math.random() - 0.5) * 12,
       vy: -6 - Math.random() * 10,
       r: Math.random() * Math.PI,
